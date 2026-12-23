@@ -95,6 +95,66 @@ Only one network? Set it as preferred and remove the backup entry from the `wifi
 
 **Upgrading:** the former `wifi_ssid` / `wifi_password` secrets were replaced by the names above.
 
+`api_encryption_key` is a random 32-byte key in base64. You can generate one with:
+
+```
+python -c "import base64, os; print(base64.b64encode(os.urandom(32)).decode())"
+```
+
+## Platform
+
+- **Firmware:** [ESPHome](https://esphome.io/) with the ESP-IDF framework, running on an ESP32. Everything is in one file, `haier-modbus.yaml`: configuration plus short C++ lambdas.
+- **Data goes to:** [Home Assistant](https://www.home-assistant.io/) through the encrypted ESPHome native API. No cloud and no MQTT broker.
+- **Tested with:** ESPHome 2026.8.2 and ESP-IDF 5.5.5. ESPHome 2026.3 or newer is required.
+
+## Build and flash
+
+You can use the ESPHome Device Builder add-on in Home Assistant, or the command line as below.
+
+1. Install ESPHome. Version 2026.8 needs Python 3.12 to 3.14:
+
+   ```
+   python -m venv venv
+   venv/bin/pip install esphome          # Linux / macOS
+   venv\Scripts\pip install esphome      # Windows
+   ```
+
+   Activate the environment before the next steps: `source venv/bin/activate` (Linux / macOS) or `venv\Scripts\activate` (Windows).
+
+2. Create `secrets.yaml` as described above, then check and compile. The first build downloads the toolchain and takes much longer than later ones:
+
+   ```
+   esphome config haier-modbus.yaml
+   esphome compile haier-modbus.yaml
+   ```
+
+   `esphome config` may print your secrets, so do not paste its output in public.
+
+3. **First flash: over USB.** Connect the ESP32 to the computer and choose its serial port:
+
+   ```
+   esphome upload haier-modbus.yaml
+   ```
+
+   If the upload does not start, hold the BOOT button on the board while it is connecting.
+
+4. **Later updates: over Wi-Fi (OTA).** Use the IP address of your ESP32:
+
+   ```
+   esphome compile haier-modbus.yaml
+   esphome upload haier-modbus.yaml --device <IP address>
+   ```
+
+5. Check that it works:
+
+   ```
+   esphome logs haier-modbus.yaml --device <IP address>
+   ```
+
+6. In Home Assistant open **Settings > Devices & services**. The device is usually discovered automatically; otherwise add the **ESPHome** integration with the IP address. Enter `api_encryption_key` when asked.
+
+**Windows:** use PowerShell or cmd, not Git Bash. With Git Bash the build and the upload looked successful, but the ESP32 kept running the old firmware.
+
 ## Disclaimer
 
 **You do this at your own risk.** Working with electronics and connecting anything to a heat pump can void your warranty, damage the equipment, or injure you: there is mains voltage inside. The setup described here works fine for the author, but that is no guarantee it will work or be safe in your installation. The author accepts no responsibility for any damage, injury or loss of warranty. If in doubt, ask a qualified electrician or the heat pump service.
