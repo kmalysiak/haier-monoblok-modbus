@@ -94,3 +94,7 @@ The ESP connects to the **preferred network** first and falls back to the **back
 Only one network? Set it as preferred and remove the backup entry from the `wifi:` section.
 
 **Upgrading:** the former `wifi_ssid` / `wifi_password` secrets were replaced by the names above.
+
+## Disclaimer
+
+**You do this at your own risk.** Working with electronics and connecting anything to a heat pump can void your warranty, damage the equipment, or injure you: there is mains voltage inside. The setup described here works fine for the author, but that is no guarantee it will work or be safe in your installation. The author accepts no responsibility for any damage, injury or loss of warranty. If in doubt, ask a qualified electrician or the heat pump service.
